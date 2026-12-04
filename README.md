@@ -1,12 +1,12 @@
 # StreamFlix
 
-StreamFlix es una aplicación local para demostrar cómo un recomendador de películas aprende a partir del historial. El producto incluye un catálogo de 60 películas ficticias, ocho perfiles de demostración y cinco modelos comparables. Las recomendaciones, el árbol y la evaluación se calculan en Java.
+StreamFlix demuestra cómo un recomendador de películas aprende a partir del historial. Incluye un catálogo de 60 películas ficticias, ocho perfiles de demostración y cinco modelos comparables. Las recomendaciones, el árbol y la evaluación se calculan en Java.
 
 ## Abrir la aplicación
 
 En Windows, abre **Abrir StreamFlix.cmd**. Necesitas Java 17 o una versión superior. La ventana de consola mantiene encendido el servidor y abre el navegador en [127.0.0.1:8787](http://127.0.0.1:8787/).
 
-También puedes iniciar el producto desde una terminal. El JAR precompilado viene en la carpeta `build`.
+También puedes iniciar el producto desde una terminal. El ZIP de entrega incluye el JAR en la carpeta `build`. Si descargaste solo el código fuente de GitHub, ejecuta primero la sección **Compilar desde el código**.
 
 ```powershell
 java -jar build/StreamFlix.jar --open

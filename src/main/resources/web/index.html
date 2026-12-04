@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111115">
+  <meta name="description" content="Explora el recomendador de películas de StreamFlix, un proyecto de aprendizaje automático en Java.">
+  <title>StreamFlix · Recomendador de películas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fd725d'/%3E%3Cpath d='M13 9l10 7-10 7z' fill='%23111115'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#para-ti" aria-label="StreamFlix, inicio">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span>Stream<span>Flix</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="#para-ti" data-route="para-ti" aria-current="page">Para ti</a>
+        <a href="#catalogo" data-route="catalogo">Catálogo</a>
+        <a href="#laboratorio" data-route="laboratorio">Laboratorio</a>
+      </nav>
+      <div class="profile-switcher">
+        <span class="avatar" id="profile-avatar" aria-hidden="true">—</span>
+        <label class="sr-only" for="profile-select">Perfil de demostración</label>
+        <select id="profile-select" disabled><option>Cargando perfiles…</option></select>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1" class="shell main-shell">
+    <div id="startup-error" class="notice error" hidden>
+      <p>No se pudieron cargar los datos de StreamFlix.</p>
+      <button type="button" class="small-button" id="retry-startup">Volver a intentar</button>
+    </div>
+    <section id="view-para-ti" class="view" data-view="para-ti" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-image" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow" id="hero-profile">Tu selección personal</p>
+          <h1 id="home-title">Encuentra tu<br>próxima película.</h1>
+          <p id="hero-summary">Descubre títulos seleccionados según tus gustos, tu historial y los perfiles con los que más coincides.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#seleccion">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Ver mi selección
+            </a>
+            <a class="button button-secondary" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <button type="button" class="hero-credit" id="hero-film" hidden>Órbita de Sal <span aria-hidden="true">↗</span></button>
+      </div>
+
+      <div class="section-heading" id="seleccion" tabindex="-1">
+        <div>
+          <h2>Seleccionadas para ti</h2>
+          <p id="selection-caption">Descubre por qué encaja cada película en tu selección.</p>
+        </div>
+        <div class="select-field">
+          <label for="model-select">Modelo</label>
+          <select id="model-select">
+            <option value="hybrid">Híbrido</option>
+            <option value="content">Por contenido</option>
+            <option value="collaborative">Colaborativo</option>
+            <option value="tree">Árbol de decisión</option>
+            <option value="popular">Popularidad</option>
+          </select>
+        </div>
+      </div>
+      <p id="selection-status" class="notice" role="status">Cargando recomendaciones…</p>
+      <div class="movie-grid" id="recommendation-grid" aria-label="Películas recomendadas"></div>
+      <button id="more-recommendations" class="button button-secondary more-button" type="button" hidden></button>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="history-title">Tu historial</h2>
+            <p>Visualizaciones y calificaciones del perfil seleccionado.</p>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </section>
+
+    <section id="view-catalogo" class="view inner-view" data-view="catalogo" aria-labelledby="catalog-title" hidden>
+      <div class="page-heading">
+        <p class="eyebrow">PELÍCULAS</p>
+        <h1 id="catalog-title" tabindex="-1">Explora el catálogo</h1>
+        <p>Busca por título o filtra por género. Abre una ficha para consultar sus detalles y calificarla.</p>
+      </div>
+      <div class="filter-bar">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <label for="catalog-search" class="sr-only">Buscar películas por título</label>
+          <input type="search" id="catalog-search" placeholder="Buscar por título…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="select-field">
+          <label for="genre-select">Género</label>
+          <select id="genre-select"><option value="">Todos los géneros</option></select>
+        </div>
+      </div>
+      <p class="catalog-count" id="catalog-count" role="status">Cargando catálogo…</p>
+      <div class="movie-grid" id="catalog-grid" aria-label="Catálogo de películas"></div>
+    </section>
+
+    <section id="view-laboratorio" class="view inner-view" data-view="laboratorio" aria-labelledby="lab-title" hidden>
+      <div class="page-heading">
+        <p class="eyebrow">APRENDIZAJE AUTOMÁTICO</p>
+        <h1 id="lab-title">Laboratorio</h1>
+        <p>Compara el rendimiento de los modelos y sigue el recorrido de una decisión.</p>
+      </div>
+      <nav class="lab-nav" aria-label="Secciones del laboratorio">
+        <a href="#evaluacion">Evaluación</a>
+        <a href="#arbol">Árbol de decisión</a>
+      </nav>
+      <section class="lab-panel" id="evaluacion" tabindex="-1" aria-labelledby="eval-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="eval-title">Evaluación de modelos</h2>
+            <p id="evaluation-method">Validación cruzada con datos ficticios.</p>
+          </div>
+        </div>
+        <p id="eval-status" class="notice" role="status">Cargando evaluación…</p>
+        <div id="evaluation-content" hidden>
+          <dl id="evaluation-stats" class="stat-grid"></dl>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla comparativa desplazable">
+            <table>
+              <thead><tr>
+                <th scope="col">Modelo</th>
+                <th scope="col" id="precision-heading">Precisión</th>
+                <th scope="col" id="recall-heading">Exhaustividad</th>
+                <th scope="col" id="ndcg-heading">NDCG</th>
+                <th scope="col">Satisfacción est.</th>
+                <th scope="col">Minutos est.</th>
+                <th scope="col">Latencia</th>
+              </tr></thead>
+              <tbody id="evaluation-rows"></tbody>
+            </table>
+          </div>
+          <ul class="metric-notes" id="evaluation-notes"></ul>
+        </div>
+      </section>
+      <section class="lab-panel" id="arbol" tabindex="-1" aria-labelledby="tree-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="tree-title">Árbol de decisión</h2>
+            <p>Explora las ramas entrenadas y compara los recorridos recursivos.</p>
+          </div>
+        </div>
+        <p id="tree-status" class="notice" role="status">Cargando árbol…</p>
+        <div id="tree-content" hidden>
+          <dl id="tree-stats" class="stat-grid"></dl>
+          <div id="tree-features" class="features"></div>
+          <div class="tree-branch" id="tree-root"></div>
+          <div class="traversal">
+            <div class="section-heading">
+              <div><h3>Recorrido recursivo</h3><p id="traversal-description"></p></div>
+              <div class="select-field">
+                <label for="traversal-select">Orden</label>
+                <select id="traversal-select">
+                  <option value="preorder">Preorden</option>
+                  <option value="inorder">Inorden</option>
+                  <option value="postorder">Postorden</option>
+                </select>
+              </div>
+            </div>
+            <ol id="tree-traversal" class="traversal-list"></ol>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#para-ti"><span class="brand-icon" aria-hidden="true"></span><span>Stream<span>Flix</span></span></a>
+      <p>Proyecto académico · Datos ficticios · Java</p>
+    </div>
+  </footer>
+
+  <dialog id="movie-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-layout">
+      <div id="dialog-poster" class="poster-art dialog-poster" aria-hidden="true"></div>
+      <div class="dialog-content">
+        <button id="dialog-close" class="close-button" type="button" aria-label="Cerrar ficha de la película">×</button>
+        <p id="dialog-meta" class="eyebrow"></p>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description" class="dialog-description"></p>
+        <section class="match-panel" id="dialog-match" aria-labelledby="match-title" hidden>
+          <h3 id="match-title">Motivos de la recomendación</h3>
+          <ul id="dialog-reasons"></ul>
+          <details id="dialog-path-wrap">
+            <summary>Recorrido del árbol</summary>
+            <ol id="dialog-path"></ol>
+          </details>
+        </section>
+        <form id="rating-form" class="rating-form">
+          <fieldset>
+            <legend>Califica esta película</legend>
+            <div class="stars" id="rating-stars" role="group" aria-label="Calificación del 1 al 5">
+              <button type="button" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+              <button type="button" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+              <button type="button" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+              <button type="button" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+              <button type="button" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+            </div>
+          </fieldset>
+          <button type="submit" class="button button-primary" id="save-rating" disabled>Guardar calificación</button>
+          <p id="rating-status" class="rating-status" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </dialog>
+  <template id="movie-card-template">
+    <button class="movie-card" type="button">
+      <span class="poster-art" aria-hidden="true"><span class="poster-label"></span><span class="poster-title"></span></span>
+      <span class="affinity" hidden></span>
+      <span class="card-title"></span>
+      <span class="card-meta"></span>
+    </button>
+  </template>
+</body>
+</html>

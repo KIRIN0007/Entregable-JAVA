@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!.dockerignore
+!src/
+!src/main/
+!src/main/java/
+!src/main/java/**
+!src/main/resources/
+!src/main/resources/**
+
+**/.DS_Store
+**/Thumbs.db
+**/.env*
+**/*.class
