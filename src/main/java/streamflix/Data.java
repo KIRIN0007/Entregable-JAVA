@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,9 +16,10 @@ import java.util.Set;
 record Data(List<Movie> movies, List<Profile> profiles, List<Event> events) {
     private static final long SEED = 42816L;
     private static final int DEMO_PROFILES = 8;
+    private static final String CATALOG_HEADER = "id;titulo;generos;anio;duracion;sinopsis;arte;fuente";
 
     record Movie(String id, String title, List<String> genres, int year, int minutes,
-                 String description, String art) {}
+                 String description, String art, String sourceUrl) {}
 
     record Profile(String id, String name, String tagline, List<String> genres) {}
 
@@ -56,17 +58,32 @@ record Data(List<Movie> movies, List<Profile> profiles, List<Event> events) {
                 throw new IOException("Falta /data/movies.csv en el producto.");
             }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
-                reader.readLine();
+                if (!CATALOG_HEADER.equals(reader.readLine())) {
+                    throw new IOException("El encabezado de /data/movies.csv es inválido.");
+                }
+                int row = 1;
                 for (String line; (line = reader.readLine()) != null; ) {
+                    row++;
                     if (line.isBlank()) {
                         continue;
                     }
                     String[] fields = line.split(";", -1);
-                    if (fields.length != 7 || !ids.add(fields[0]) || !fields[0].matches("[a-z0-9-]+")) {
-                        throw new IOException("Registro de catálogo inválido: " + line);
+                    if (fields.length != 8 || !isMovieId(fields[0]) || !ids.add(fields[0])) {
+                        throw new IOException("Registro de catálogo inválido en la fila " + row + ".");
                     }
-                    movies.add(new Movie(fields[0], fields[1], List.of(fields[2].split("\\|")),
-                            Integer.parseInt(fields[3]), Integer.parseInt(fields[4]), fields[5], fields[6]));
+                    try {
+                        int year = Integer.parseInt(fields[3]);
+                        int minutes = Integer.parseInt(fields[4]);
+                        URI source = URI.create(fields[7]);
+                        if (year <= 0 || minutes <= 0 || !"https".equalsIgnoreCase(source.getScheme())
+                                || source.getHost() == null || source.getUserInfo() != null) {
+                            throw new IllegalArgumentException("Se requiere un año y una duración positivos y una fuente HTTPS.");
+                        }
+                        movies.add(new Movie(fields[0], fields[1], List.of(fields[2].split("\\|")),
+                                year, minutes, fields[5], fields[6], fields[7]));
+                    } catch (IllegalArgumentException ex) {
+                        throw new IOException("Metadatos inválidos en la fila " + row + " del catálogo.", ex);
+                    }
                 }
             }
         }
@@ -76,9 +93,15 @@ record Data(List<Movie> movies, List<Profile> profiles, List<Event> events) {
         return movies;
     }
 
+    static boolean isMovieId(String value) {
+        return value.matches("[a-z0-9-]+");
+    }
+
     private static List<Event> simulate(List<Movie> movies, List<Profile> profiles) {
         Random random = new Random(SEED);
         List<Event> events = new ArrayList<>();
+        Movie featured = movies.stream().filter(movie -> movie.id().equals("interestelar"))
+                .findFirst().orElse(movies.get(0));
         for (Profile profile : profiles) {
             if (profile.genres().isEmpty()) {
                 continue;
@@ -86,7 +109,6 @@ record Data(List<Movie> movies, List<Profile> profiles, List<Event> events) {
             List<Movie> available = new ArrayList<>(movies);
             Collections.shuffle(available, random);
             if (profile.id().equals("valeria")) {
-                Movie featured = movies.get(0);
                 available.remove(featured);
                 available.add(20, featured);
             }

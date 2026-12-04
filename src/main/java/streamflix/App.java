@@ -166,9 +166,9 @@ public final class App {
                     json(exchange, 200, Map.of("ok", true));
                     return;
                 }
-                if (!method.equals("GET")) {
-                    exchange.getResponseHeaders().set("Allow", "GET");
-                    json(exchange, 405, Map.of("error", "Usa GET para esta solicitud."));
+                if (!method.equals("GET") && !method.equals("HEAD")) {
+                    exchange.getResponseHeaders().set("Allow", "GET, HEAD");
+                    json(exchange, 405, Map.of("error", "Usa GET o HEAD para esta solicitud."));
                     return;
                 }
                 if (!path.startsWith("/api/")) {
@@ -312,9 +312,12 @@ public final class App {
         }
         for (String line : Files.readAllLines(ratingsFile, StandardCharsets.UTF_8)) {
             String[] values = line.split(",", -1);
-            if (values.length != 3 || !profiles.containsKey(values[0]) || !movies.containsKey(values[1])
+            if (values.length != 3 || !profiles.containsKey(values[0]) || !Data.isMovieId(values[1])
                     || !values[2].matches("[1-5]")) {
                 throw new IOException("Registro inválido en " + ratingsFile.toAbsolutePath());
+            }
+            if (!movies.containsKey(values[1])) {
+                continue;
             }
             Key key = new Key(values[0], values[1]);
             result.put(key, ratingEvent(key, Integer.parseInt(values[2])));
@@ -480,6 +483,11 @@ public final class App {
         exchange.getResponseHeaders().set("Content-Type", type);
         exchange.getResponseHeaders().set("Cache-Control", cache);
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        if (exchange.getRequestMethod().equals("HEAD")) {
+            exchange.getResponseHeaders().set("Content-Length", Integer.toString(body.length));
+            exchange.sendResponseHeaders(status, -1);
+            return;
+        }
         exchange.sendResponseHeaders(status, body.length);
         exchange.getResponseBody().write(body);
     }

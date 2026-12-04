@@ -1,6 +1,7 @@
 "use strict";
 
 const get = (id) => document.getElementById(id);
+const featuredFilm = "interestelar";
 const modelNames = {
   hybrid: "Híbrido",
   content: "Por contenido",
@@ -127,7 +128,7 @@ async function loadCatalog() {
     state.movies = movies;
     state.moviesById = new Map(movies.map((movie) => [movie.id, movie]));
     state.profiles = profiles;
-    get("hero-film").hidden = !state.moviesById.has("orbita-de-sal");
+    get("hero-film").hidden = !state.moviesById.has(featuredFilm);
 
     const profilesSelect = get("profile-select");
     profilesSelect.replaceChildren(...profiles.map((profile) => option(profile.id, profile.name)));
@@ -199,7 +200,7 @@ function makePoster(node, movie) {
   node.dataset.art = movie.art ?? "";
   node.style.removeProperty("--poster-image");
   if (typeof movie.art === "string" && /^[a-z0-9-]+$/.test(movie.art)) {
-    node.style.setProperty("--poster-image", `url('/assets/posters/${movie.art}.webp')`);
+    node.style.setProperty("--poster-image", `url('/assets/posters/${movie.art}.webp?v=catalogo-real')`);
   }
   node.replaceChildren(element("span", movie.genres[0] ?? "Película", "poster-label"), element("span", movie.title, "poster-title"));
 }
@@ -309,6 +310,14 @@ function openMovie(movie, recommendation) {
   get("dialog-meta").textContent = [movie.year, `${movie.minutes} min`, ...movie.genres].join(" · ");
   get("dialog-title").textContent = movie.title;
   get("dialog-description").textContent = movie.description;
+  const source = get("dialog-source");
+  if (typeof movie.sourceUrl === "string" && movie.sourceUrl.startsWith("https://")) {
+    source.href = movie.sourceUrl;
+    source.hidden = false;
+  } else {
+    source.removeAttribute("href");
+    source.hidden = true;
+  }
   if (recommendation) {
     renderFilmExplanation(recommendation);
   } else {
@@ -503,7 +512,7 @@ get("model-select").addEventListener("change", (event) => {
   loadRecommendations();
 });
 get("retry-startup").addEventListener("click", loadCatalog);
-get("hero-film").addEventListener("click", () => openMovie(state.moviesById.get("orbita-de-sal")));
+get("hero-film").addEventListener("click", () => openMovie(state.moviesById.get(featuredFilm)));
 get("more-recommendations").addEventListener("click", () => {
   state.showingAll = !state.showingAll;
   renderRecommendations();
