@@ -177,7 +177,7 @@
     <div class="shell footer-inner">
       <a class="brand" href="#para-ti"><span class="brand-icon" aria-hidden="true"></span><span>Stream<span>Flix</span></span></a>
       <p>Películas reales · Historial de prueba simulado · Java</p>
-      <a class="source-link" href="/assets/creditos.html">Créditos de las fotografías</a>
+      <a class="source-link" href="/assets/creditos.html">Créditos de las imágenes</a>
     </div>
   </footer>
 
@@ -189,7 +189,14 @@
         <p id="dialog-meta" class="eyebrow"></p>
         <h2 id="dialog-title"></h2>
         <p id="dialog-description" class="dialog-description"></p>
-        <a id="dialog-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Consultar la ficha de referencia <span aria-hidden="true">↗</span></a>
+        <div class="dialog-sources">
+          <a id="dialog-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Ficha de referencia <span aria-hidden="true">↗</span></a>
+          <a id="dialog-image-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
+        <p id="dialog-image-credit" class="image-credit" hidden>
+          <span id="dialog-image-author"></span>
+          <a id="dialog-image-license" class="source-link" target="_blank" rel="license noopener noreferrer" hidden>Licencia</a>
+        </p>
         <section class="match-panel" id="dialog-match" aria-labelledby="match-title" hidden>
           <h3 id="match-title">Motivos de la recomendación</h3>
           <ul id="dialog-reasons"></ul>

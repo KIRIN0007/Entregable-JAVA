@@ -464,13 +464,15 @@ public final class App {
                 case "html" -> "text/html; charset=utf-8";
                 case "css" -> "text/css; charset=utf-8";
                 case "js" -> "text/javascript; charset=utf-8";
+                case "json" -> "application/json; charset=utf-8";
                 case "svg" -> "image/svg+xml";
                 case "webp" -> "image/webp";
                 case "png" -> "image/png";
                 case "ico" -> "image/x-icon";
                 default -> "application/octet-stream";
             };
-            send(exchange, 200, type, content.readAllBytes(), path.startsWith("/assets/") ? "public, max-age=3600" : "no-cache");
+            boolean cacheable = path.startsWith("/assets/") && !path.endsWith(".json");
+            send(exchange, 200, type, content.readAllBytes(), cacheable ? "public, max-age=3600" : "no-cache");
         }
     }
 

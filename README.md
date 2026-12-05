@@ -41,4 +41,4 @@ Las calificaciones de la demo pública se guardan durante la sesión de cada nav
 
 ## Imágenes de la demostración
 
-La portada y las tarjetas usan fotografías temáticas. Los [créditos de las fotografías](src/main/resources/web/assets/creditos.html) indican de dónde proviene cada imagen y sus condiciones de reutilización.
+Las tarjetas y las fichas muestran una imagen por película, con afiches y fotografías acreditadas. Cada ficha enlaza a la fuente de su imagen. Los [créditos](src/main/resources/web/assets/creditos.html) documentan la portada y las fotografías de respaldo que se ven si la imagen individual no carga.

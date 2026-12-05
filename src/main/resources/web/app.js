@@ -20,6 +20,7 @@ const mobileGrid = matchMedia("(max-width: 580px)");
 const state = {
   movies: [],
   moviesById: new Map(),
+  movieImages: {},
   profiles: [],
   recommendations: [],
   history: new Map(),
@@ -124,9 +125,13 @@ async function loadCatalog() {
   error.hidden = true;
   get("retry-startup").disabled = true;
   try {
-    const { movies, profiles, genres } = await request("/api/catalog");
+    const [{ movies, profiles, genres }, movieImages] = await Promise.all([
+      request("/api/catalog"),
+      request("/assets/imagenes-peliculas.json").catch(() => ({}))
+    ]);
     state.movies = movies;
     state.moviesById = new Map(movies.map((movie) => [movie.id, movie]));
+    state.movieImages = movieImages;
     state.profiles = profiles;
     get("hero-film").hidden = !state.moviesById.has(featuredFilm);
 
@@ -196,13 +201,30 @@ async function loadRecommendations() {
   }
 }
 
-function makePoster(node, movie) {
+function makePoster(node, movie, eager = false) {
   node.dataset.art = movie.art ?? "";
+  delete node.dataset.imageKind;
   node.style.removeProperty("--poster-image");
   if (typeof movie.art === "string" && /^[a-z0-9-]+$/.test(movie.art)) {
     node.style.setProperty("--poster-image", `url('/assets/posters/${movie.art}.webp?v=catalogo-real')`);
   }
   node.replaceChildren(element("span", movie.genres[0] ?? "Película", "poster-label"), element("span", movie.title, "poster-title"));
+  const artwork = state.movieImages[movie.id];
+  if (!artwork) return;
+
+  const image = document.createElement("img");
+  image.className = "poster-image";
+  image.alt = "";
+  image.decoding = "async";
+  image.loading = eager ? "eager" : "lazy";
+  image.addEventListener("load", () => {
+    if (node.contains(image)) {
+      node.dataset.imageKind = ["Afiche", "Carátula"].includes(artwork.kind) ? "poster" : "photo";
+    }
+  }, { once: true });
+  image.addEventListener("error", () => image.remove(), { once: true });
+  node.prepend(image);
+  image.src = artwork.url;
 }
 
 function movieCard(movie, recommendation) {
@@ -306,7 +328,7 @@ function openMovie(movie, recommendation) {
   state.dialogVersion++;
   state.dialogTrigger = document.activeElement;
   state.dialogMovie = movie;
-  makePoster(get("dialog-poster"), movie);
+  makePoster(get("dialog-poster"), movie, true);
   get("dialog-meta").textContent = [movie.year, `${movie.minutes} min`, ...movie.genres].join(" · ");
   get("dialog-title").textContent = movie.title;
   get("dialog-description").textContent = movie.description;
@@ -317,6 +339,25 @@ function openMovie(movie, recommendation) {
   } else {
     source.removeAttribute("href");
     source.hidden = true;
+  }
+  const artwork = state.movieImages[movie.id];
+  const imageSource = get("dialog-image-source");
+  imageSource.hidden = !artwork;
+  if (artwork) {
+    imageSource.href = artwork.source;
+    imageSource.textContent = `${artwork.kind} · Fuente ↗`;
+  } else {
+    imageSource.removeAttribute("href");
+  }
+  const imageCredit = get("dialog-image-credit");
+  const imageLicense = get("dialog-image-license");
+  imageCredit.hidden = !artwork?.credit;
+  get("dialog-image-author").textContent = artwork?.credit ?? "";
+  imageLicense.hidden = !artwork?.license;
+  if (artwork?.license) {
+    imageLicense.href = artwork.license;
+  } else {
+    imageLicense.removeAttribute("href");
   }
   if (recommendation) {
     renderFilmExplanation(recommendation);
